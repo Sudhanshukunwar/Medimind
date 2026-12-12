@@ -5,6 +5,7 @@ import fs from "fs";
 import multer from "multer";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
+import { parseLungPrediction } from "../utils/lungPrediction.js";
 import { History } from "../models/history.model.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -130,33 +131,23 @@ const lungpred = asyncHandler(async (req, res) => {
       body: formData
     });
 
+    if (!response.ok) {
+      return res.status(502).json({ error: "Lung prediction service failed" });
+    }
+
     const data = await response.json();
-    console.log("--- LUNG ML API FULL RESPONSE ---", data);
-
-    let predictionData = data.prediction ? data.prediction.trim() : "";
-    
-    let finalResult = "";
-    if (predictionData === "cancerous") {
-        finalResult = "Suffering from Lung Cancer";
-    } else if (predictionData === "non-cancerous") {
-        finalResult = "Not suffering from Lung Cancer";
-    } else {
-        finalResult = predictionData;
+    const result = parseLungPrediction(data?.prediction);
+    if (!result) {
+      return res.status(502).json({ error: "Unexpected lung prediction" });
     }
 
-    if (finalResult) {
-        await saveToHistory(req.user?._id, "Lung Cancer", finalResult);
-        deleteFile(filePath); 
-        return res.status(200).json({ prediction: finalResult });
-    }
-    
-    deleteFile(filePath);
-    return res.status(500).json({ error: "Unexpected prediction result", details: predictionData });
-
+    await saveToHistory(req.user?._id, "Lung Cancer", result.result);
+    return res.status(200).json(result);
   } catch (error) {
+    console.error("Lung prediction request failed:", error.message);
+    return res.status(502).json({ error: "Lung prediction unavailable" });
+  } finally {
     deleteFile(filePath);
-    console.error("Lung Cloud Engine Error:", error);
-    return res.status(500).json({ error: "Cloud Prediction failed", details: error.message });
   }
 });
 

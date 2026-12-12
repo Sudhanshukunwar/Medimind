@@ -5,19 +5,19 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import Loader from "react-loader-spinner"; // Import the loader component
 import "react-loader-spinner/dist/loader/css/react-spinner-loader.css"; // Import the loader styles
 
+import { parseLungResult } from "../utils/lungResult.js";
+
 const LungPage = () => {
   const [formData, setFormData] = useState({
     name: "",
     age: "",
     gender: "",
   });
-  const [predictionResult, setPredictionResult] = useState("");
+  const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [showResult, setShowResult] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [imageUploaded, setImageUploaded] = useState(false); // State to track image upload
-  const [showDummyModal, setShowDummyModal] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
   const handleChange = (e) => {
@@ -35,6 +35,8 @@ const LungPage = () => {
       setImageUploaded(true); // Set imageUploaded to true
       setError("");
     } else {
+      setImageFile(null);
+      setImageUploaded(false);
       setError("Please upload a valid image file.");
     }
   };
@@ -70,26 +72,20 @@ const LungPage = () => {
 
       const data = await response.json();
 
-      if (data.prediction) {
-        setPredictionResult(data.prediction);
-        setError("");
-        setShowResult(true);
-      } else {
-        throw new Error("Prediction failed.");
-      }
+      setResult(parseLungResult(data.prediction));
+      setError("");
     } catch (error) {
       console.error("Prediction failed:", error.message);
       setError("Failed to predict. Please try again.");
-      setPredictionResult("");
-      setShowResult(false);
+      setResult(null);
     } finally {
       setLoading(false);
     }
   };
 
   const handleRePredict = () => {
-    setShowResult(false);
-    setPredictionResult("");
+    setResult(null);
+    setError("");
     setFormData({
       name: "",
       age: "",
@@ -122,11 +118,8 @@ const LungPage = () => {
         },
         { 
           label: "Prediction Result:", 
-          // FIXED: Changed logic to check for "non-cancerous"
-          value: predictionResult.includes("non-cancerous")
-            ? "The person is not suffering from Lung Cancer."
-            : "The person is suffering from Lung Cancer.", 
-          size: 16 
+          value: result.text,
+          size: 16
         },
       ];
 
@@ -168,7 +161,7 @@ const LungPage = () => {
       >
         <Loader type="TailSpin" color="#FFF" height={70} width={70} />
       </div>
-      {!showResult ? (
+      {!result ? (
         <form className="lung-page-form" onSubmit={handleSubmit}>
           <div className="lung-page-input-container">
             <input
@@ -277,18 +270,8 @@ const LungPage = () => {
           <p>Name: {formData.name}</p>
           <p>Age: {formData.age}</p>
           <p>Gender: {formData.gender === "M" ? "Male" : "Female"}</p>
-          <p
-            className={`prediction-text ${
-              // FIXED: Changed logic to check for "non-cancerous"
-              predictionResult.includes("non-cancerous")
-                ? "no-lung-disease"
-                : "lung-disease"
-            }`}
-          >
-            {/* FIXED: Changed text to be descriptive */}
-            {predictionResult.includes("non-cancerous")
-              ? "The person is not suffering from Lung Cancer."
-              : "The person is suffering from Lung Cancer."}
+          <p className={`prediction-text ${result.className}`}>
+            {result.text}
           </p>
           <div className="lung-page-buttons-container">
             <button className="lung-page-button" onClick={handleRePredict}>
