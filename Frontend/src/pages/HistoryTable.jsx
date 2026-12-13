@@ -1,51 +1,60 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const HistoryTable = () => {
-    const [history, setHistory] = useState([]);
-
-    useEffect(() => {
-        // FIXED: Using backticks for URL and adding safety check for data
-        axios.get(`${import.meta.env.VITE_API_URL}/api/v1/history/all`, { withCredentials: true })
-            .then(res => {
-                setHistory(res.data?.data || []);
-            })
-            .catch(err => console.log("History fetch error:", err));
-    }, []);
-
+import React from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import { classify, resultText } from "../utils/results";
+import { tests } from "./PredictorsPage";
+export function Rows({ items }) {
+  if (!items.length)
     return (
-        <div>
-            <h2 style={{ color: '#2c3e50', marginBottom: '20px' }}>Your Prediction History</h2>
-            <table style={{ width: '100%', borderCollapse: 'collapse', backgroundColor: 'white' }}>
-                <thead>
-                    <tr style={{ borderBottom: '2px solid #f0f2f5', textAlign: 'left', color: '#7f8c8d' }}>
-                        <th style={{ padding: '15px' }}>Date</th>
-                        <th>Test Type</th>
-                        <th>Result</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {history.length > 0 ? (
-                        history.map((item) => (
-                            <tr key={item._id} style={{ borderBottom: '1px solid #f0f2f5' }}>
-                                <td style={{ padding: '15px', color: '#2c3e50' }}>{new Date(item.createdAt).toLocaleDateString()}</td>
-                                <td style={{ fontWeight: '500' }}>{item.testType}</td>
-                                <td style={{ color: item.result.includes('Suffering') ? '#e74c3c' : '#2ecc71', fontWeight: 'bold' }}>
-                                    {item.result}
-                                </td>
-                            </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan="3" style={{ padding: '20px', textAlign: 'center', color: '#7f8c8d' }}>
-                                No history found. Start your first test!
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
-        </div>
+      <div className="empty">
+        <h3>No tests yet</h3>
+        <p>Your results will appear here.</p>
+        <Link to="/predictors">Choose a predictor</Link>
+      </div>
     );
-};
-
-export default HistoryTable;
+  return (
+    <ul className="rows">
+      {items.map(({ _id, testType, result, createdAt }) => {
+        const test = tests.find(
+          ([, title]) => title.toLowerCase() === testType.toLowerCase(),
+        );
+        const Icon = test?.[3];
+        return (
+          <li key={_id}>
+            {Icon && (
+              <span className={"glyph " + test[0]}>
+                <Icon />
+              </span>
+            )}
+            <div>
+              <strong>{testType}</strong>
+              <small>
+                {new Date(createdAt).toLocaleDateString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </small>
+            </div>
+            <span className={"badge flag" + classify(result)}>
+              {resultText(testType, result)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+export default function HistoryTable() {
+  const { history, error } = useOutletContext();
+  return (
+    <section className="panel">
+      <h2>Test history</h2>
+      <p>Model predictions, newest first</p>
+      {history ? (
+        <Rows items={history} />
+      ) : (
+        !error && <p role="status">Loading…</p>
+      )}
+    </section>
+  );
+}

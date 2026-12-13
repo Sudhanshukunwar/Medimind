@@ -41,11 +41,11 @@ try:
     results['Chest pain type'] = extract_value(r'Chest pain type:\s+(\d+)', text)
     results['Resting blood pressure'] = extract_value(r'Resting blood pressure:\s+(\d+)', text)
     results['Serum cholesterol in mg/dl'] = extract_value(r'Serum cholesterol in mg/dl:\s+(\d+)', text)
-    results['Fasting blood sugar > 120 mg/dl'] = extract_value(r'Fasting blood sugar > 120 mg/dl:\s+(\w+)', text, 'Negative')
+    results['Fasting blood sugar > 120 mg/dl'] = extract_value(r'Fasting blood sugar > 120 mg/dl:\s+(\w+)', text)
     results['Resting Electrocardiographic Results'] = extract_value(r'Resting Electrocardiographic Results:\s+(\d+)', text)
     results['Maximum Heart Rate Achieved'] = extract_value(r'Maximum Heart Rate Achieved:\s+(\d+)', text)
     results['Exercise Induced Angina'] = extract_value(r'Exercise Induced Angina:\s+(\d+)', text)
-    results['Old peak'] = extract_value(r'Old peak:\s+(\d+\.\d+)', text)
+    results['Old peak'] = extract_value(r'Old peak:\s+(\d+(?:\.\d+)?)', text)
     results['Slope of the peak exercise ST Segment'] = extract_value(r'Slope of the peak exercise ST Segment:\s+(\d+)', text)
     results['Number of major vessels (0-3) colored by fluoroscopy'] = extract_value(r'Number of major vessels \(0-3\) colored by fluoroscopy:\s+(\d+)', text)
     results['Thal (Thallium Stress Test Result)'] = extract_value(r'Thal \(Thallium Stress Test Result\):\s+(\d+)', text)
@@ -55,7 +55,7 @@ except Exception as e:
 
 # Mapping Sex to a numeric value if needed (e.g., Male=1, Female=0)
 sex_mapping = {'Male': 1, 'Female': 0}
-results['Sex'] = sex_mapping.get(results['Sex'], -1)  # Default to -1 if sex is not Male or Female
+results['Sex'] = sex_mapping.get(results['Sex'])
 
 # Print the extracted results
 print(json.dumps(results))

@@ -1,47 +1,57 @@
-import { createContext, useState, useEffect } from "react";
-
-export const UserContext = createContext({});
-
-export function UserContextProvider({ children }) {
-  // --- THIS IS THE CRITICAL FIX ---
-  // We initialize userInfo to `null`. An empty object {} is considered "true"
-  // in JavaScript, which was causing the bug. `null` is "false".
-  const [userInfo, setUserInfo] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // This runs once when the app starts to check if you are already logged in.
-    console.log("CONTEXT: Checking for logged-in user...");
-    const fetchProfile = async () => {
-      try {
-        const response = await fetch(
-          import.meta.env.VITE_API_URL + "/api/v1/users/profile",
-          { credentials: "include" }
-        );
-        if (response.ok) {
-          const userData = await response.json();
-          if (userData && userData.data) {
-            console.log("CONTEXT: User found!", userData);
-            setUserInfo(userData);
-          } else {
-            setUserInfo(null);
-          }
-        } else {
-          setUserInfo(null);
+import React, { createContext, useState, useEffect } from "react";
+export const UserContext = createContext(null);
+export async function api(path, body) {
+  const multipart = body instanceof FormData;
+  const res = await fetch(import.meta.env.VITE_API_URL + path, {
+    credentials: "include",
+    ...(body !== undefined
+      ? {
+          method: "POST",
+          headers: multipart ? {} : { "Content-Type": "application/json" },
+          body: multipart ? body : JSON.stringify(body),
         }
-      } catch (error) {
-        setUserInfo(null);
-      } finally {
-        setLoading(false);
-      }
+      : {}),
+  });
+  if (!res.ok)
+    throw Object.assign(new Error("Request failed"), { status: res.status });
+  return res.json();
+}
+export function UserContextProvider({ children }) {
+  const [userInfo, setUserInfo] = useState(null),
+    [loading, setLoading] = useState(true),
+    [entries, setEntries] = useState([]);
+  useEffect(() => {
+    let live = true;
+    api("/api/v1/users/profile")
+      .then((r) => {
+        if (live && r.data) setUserInfo(r);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
     };
-    fetchProfile();
   }, []);
-
+  async function logout() {
+    try {
+      await api("/api/v1/users/logout", {});
+    } catch (err) {
+      if (err.status !== 401) {
+        alert("Could not log out. Please try again.");
+        return;
+      }
+    }
+    setEntries([]);
+    setUserInfo(null);
+    window.location.replace("/");
+  }
   return (
-    <UserContext.Provider value={{ userInfo, setUserInfo, loading }}>
+    <UserContext.Provider
+      value={{ userInfo, loading, logout, entries, setEntries }}
+    >
       {children}
     </UserContext.Provider>
   );
 }
-

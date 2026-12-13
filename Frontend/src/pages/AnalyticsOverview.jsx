@@ -1,56 +1,68 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-
-const AnalyticsOverview = () => {
-    const [stats, setStats] = useState([]);
-    const COLORS = ['#3498db', '#2ecc71', '#f1c40f', '#e74c3c'];
-
-    useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                // FIXED: Using backticks and template literal for the URL
-                const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/v1/history/all`, { 
-                    withCredentials: true 
-                });
-
-                // FIXED: Added safety fallback (|| []) to prevent .reduce crash
-                const historyData = res.data?.data || [];
-                
-                const counts = historyData.reduce((acc, curr) => {
-                    acc[curr.testType] = (acc[curr.testType] || 0) + 1;
-                    return acc;
-                }, {});
-
-                setStats(Object.keys(counts).map(key => ({ name: key, value: counts[key] })));
-            } catch (err) {
-                console.error("Stats fetch error", err);
-            }
-        };
-        fetchStats();
-    }, []);
-
-    return (
-        <div>
-            <h2 style={{ color: '#2c3e50', marginBottom: '20px' }}>Health Analytics Overview</h2>
-            <hr style={{ border: '0.5px solid #eee', marginBottom: '30px' }} />
-            
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>
-                <div style={{ width: '100%', maxWidth: '600px' }}>
-                    <h4 style={{ textAlign: 'center', color: '#7f8c8d' }}>Prediction Distribution</h4>
-                    <ResponsiveContainer width="100%" height={350}>
-                        <PieChart>
-                            <Pie data={stats} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={5} dataKey="value">
-                                {stats.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                            </Pie>
-                            <Tooltip />
-                            <Legend verticalAlign="bottom" height={36}/>
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
+import React from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import { tests } from "./PredictorsPage";
+import { Rows } from "./HistoryTable";
+import { FiArrowRight } from "react-icons/fi";
+export default function AnalyticsOverview() {
+  const { history, error } = useOutletContext();
+  if (!history) return error ? null : <p role="status">Loading your tests…</p>;
+  const total = history.length;
+  let end = 0;
+  const items = tests.map(([id, title]) => {
+    const count = history.filter(
+      (entry) => entry.testType.toLowerCase() === title.toLowerCase(),
+    ).length;
+    const start = end;
+    end += total ? (100 * count) / total : 0;
+    return {
+      id,
+      title,
+      count,
+      segment: "var(--" + id + ") " + start + "% " + end + "%",
+    };
+  });
+  return (
+    <div className="overview">
+      <section className="panel">
+        <h2>Tests by type</h2>
+        <p>All recorded predictions</p>
+        <div className="distribution">
+          <div
+            className="ring"
+            aria-hidden="true"
+            style={{
+              background: total
+                ? "conic-gradient(" +
+                  items.map((i) => i.segment).join(",") +
+                  ")"
+                : "#e6efef",
+            }}
+          >
+            <div>
+              <strong>{total}</strong>
+              {total === 1 ? "test" : "tests"}
             </div>
+          </div>
+          <ul className="counts" aria-label={total + " tests"}>
+            {items.map(({ id, title, count }) => (
+              <li key={id}>
+                <i style={{ background: "var(--" + id + ")" }} />
+                {title}
+                <b>{count}</b>
+              </li>
+            ))}
+          </ul>
         </div>
-    );
-};
-
-export default AnalyticsOverview;
+      </section>
+      <section className="panel">
+        <div className="sectionHead">
+          <h2>Recent tests</h2>
+          <Link to="/dashboard/history">
+            View all <FiArrowRight />
+          </Link>
+        </div>
+        <Rows items={history.slice(0, 4)} />
+      </section>
+    </div>
+  );
+}

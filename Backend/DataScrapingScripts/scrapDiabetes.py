@@ -38,8 +38,8 @@ try:
     results['BloodPressure'] = extract_value(r'Blood Pressure:\s+(\d+)', text)
     results['SkinThickness'] = extract_value(r'Skin Thickness:\s+(\d+)', text)
     results['Insulin'] = extract_value(r'Insulin:\s+(\d+)', text)
-    results['BMI'] = extract_value(r'BMI:\s+(\d+\.\d+)', text)
-    results['DiabetesPedigreeFunction'] = extract_value(r'Diabetes Pedigree Function:\s+(\d+\.\d+)', text)
+    results['BMI'] = extract_value(r'BMI:\s+(\d+(?:\.\d+)?)', text)
+    results['DiabetesPedigreeFunction'] = extract_value(r'Diabetes Pedigree Function:\s+(\d+(?:\.\d+)?)', text)
     results['Age'] = extract_value(r'Age:\s+(\d+)', text)
 except Exception as e:
     print(f"Error extracting results: {e}")
