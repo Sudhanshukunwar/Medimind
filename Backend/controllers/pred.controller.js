@@ -1,3 +1,4 @@
+import { parseInputs } from "../utils/measurements.js";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 import path from "path";
@@ -31,11 +32,11 @@ const deleteFile = (filePath) => {
 
 const saveToHistory = async (userId, testType, result) => {
   try {
-    if (!userId) return; 
+    if (!userId) return;
     await History.create({
       owner: userId,
       testType,
-      result
+      result,
     });
     console.log(`History saved: ${testType} for user ${userId}`);
   } catch (error) {
@@ -47,74 +48,40 @@ const saveToHistory = async (userId, testType, result) => {
 // Prediction Controllers (Cloud Connected)
 // ==========================================
 
-const heartpred = asyncHandler(async (req, res) => {
-  const { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 } = req.body;
+function numericPredictor(type, title) {
+  return asyncHandler(async (req, res) => {
+    const inputs = parseInputs(type, req.body);
+    if (!inputs)
+      return res
+        .status(400)
+        .json({ error: "Check all required measurements." });
+    try {
+      const response = await fetch(
+        process.env.ML_API_URL + "/predict/" + type,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: inputs }),
+        },
+      );
+      if (!response.ok) throw new Error();
+      const { prediction } = await response.json();
+      if (![0, 1, "0", "1"].includes(prediction)) throw new Error();
+      const result =
+        (Number(prediction) ? "Suffering from " : "Not suffering from ") +
+        title;
+      await saveToHistory(req.user?._id, title, result);
+      return res.json({ prediction: Number(prediction), result });
+    } catch {
+      return res
+        .status(502)
+        .json({ error: "Prediction unavailable. Please try again." });
+    }
+  });
+}
 
-  const transformedP2 = p2?.toString().toLowerCase() === "male" ? 1 : (p2?.toString().toLowerCase() === "female" ? 0 : Number(p2));
-  const transformedP6 = p6?.toString().toLowerCase() === "yes" ? 1 : (p6?.toString().toLowerCase() === "no" ? 0 : Number(p6));
-
-  try {
-    const inputArray = [
-      Number(p1) || 0, Number(transformedP2) || 0, Number(p3) || 0, Number(p4) || 0, 
-      Number(p5) || 0, Number(transformedP6) || 0, Number(p7) || 0, Number(p8) || 0, 
-      Number(p9) || 0, Number(p10) || 0, Number(p11) || 0, Number(p12) || 0, Number(p13) || 0
-    ];
-
-    console.log("--- HEART AUDIT --- Data sent:", inputArray);
-
-    const response = await fetch(`${process.env.ML_API_URL}/predict/heart`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: inputArray })
-    });
-    
-    const data = await response.json();
-    
-    // 🛡️ LOG THE FULL RESPONSE
-    console.log("--- HEART ML API FULL RESPONSE ---", data);
-
-    let finalResult = data.prediction == 1 ? "Suffering from Heart Disease" : "Not suffering from Heart Disease";
-    
-    await saveToHistory(req.user?._id, "Heart Disease", finalResult);
-    return res.json({ prediction: data.prediction, result: finalResult });
-  } catch (error) {
-    console.error("Heart Cloud Engine Error:", error);
-    return res.status(500).json({ message: "Cloud Prediction failed", details: error.message });
-  }
-});
-
-const diabetespred = asyncHandler(async (req, res) => {
-  const { pregnancies, glucose, bloodPressure, skinThickness, insulin, bmi, diabetesPedigreeFunction, age } = req.body;
-
-  try {
-    const inputArray = [
-      Number(pregnancies) || 0, Number(glucose) || 0, Number(bloodPressure) || 0, 
-      Number(skinThickness) || 0, Number(insulin) || 0, Number(bmi) || 0, 
-      Number(diabetesPedigreeFunction) || 0, Number(age) || 0
-    ];
-
-    console.log("--- DIABETES AUDIT --- Data sent:", inputArray);
-
-    const response = await fetch(`${process.env.ML_API_URL}/predict/diabetes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: inputArray }) 
-    });
-
-    const data = await response.json();
-
-    // 🛡️ LOG THE FULL RESPONSE TO SEE THE PYTHON MATH
-    console.log("--- DIABETES ML API FULL RESPONSE ---", data);
-
-    let finalResult = data.prediction == 1 ? "Suffering from Diabetes" : "Not suffering from Diabetes";
-
-    await saveToHistory(req.user?._id, "Diabetes", finalResult);
-    return res.json({ prediction: data.prediction, result: finalResult });
-  } catch (error) {
-    console.error("Diabetes Cloud Engine Error:", error);
-    return res.status(500).json({ message: "Cloud Prediction failed", details: error.message });
-  }
-});
+const heartpred = numericPredictor("heart", "Heart Disease");
+const diabetespred = numericPredictor("diabetes", "Diabetes");
 
 const lungpred = asyncHandler(async (req, res) => {
   if (!req.file) throw new ApiError(400, "No image file uploaded");
@@ -128,7 +95,7 @@ const lungpred = asyncHandler(async (req, res) => {
 
     const response = await fetch(`${process.env.ML_API_URL}/predict/lung`, {
       method: "POST",
-      body: formData
+      body: formData,
     });
 
     if (!response.ok) {
@@ -159,28 +126,32 @@ const breastpred = asyncHandler(async (req, res) => {
     const fileBuffer = fs.readFileSync(filePath);
     const blob = new Blob([fileBuffer], { type: req.file.mimetype });
     const formData = new FormData();
-    
+
     // FIXED: Changed "formData" key to "file" to match standard ML API expectations
     formData.append("file", blob, req.file.originalname);
 
     const response = await fetch(`${process.env.ML_API_URL}/predict/breast`, {
       method: "POST",
-      body: formData
+      body: formData,
     });
 
+    if (!response.ok) throw new Error("Invalid image response");
     const data = await response.json();
-    console.log("--- BREAST ML API FULL RESPONSE ---", data);
-
-    let finalResult = data.prediction ? data.prediction.trim() : "Prediction Error";
-    
+    const finalResult =
+      typeof data?.prediction === "string"
+        ? data.prediction.trim().toLowerCase()
+        : "";
+    if (!["cancerous", "non-cancerous"].includes(finalResult))
+      throw new Error("Unknown image result");
     await saveToHistory(req.user?._id, "Breast Cancer", finalResult);
     deleteFile(filePath);
     return res.status(200).json({ prediction: finalResult });
-
   } catch (error) {
     deleteFile(filePath);
     console.error("Breast Cloud Engine Error:", error);
-    return res.status(500).json({ error: "Cloud Prediction failed", details: error.message });
+    return res
+      .status(500)
+      .json({ error: "Cloud Prediction failed", details: error.message });
   }
 });
 

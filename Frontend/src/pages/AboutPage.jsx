@@ -12,7 +12,7 @@ import team04 from "../assets/AboutImg/team 04.jpg";
 const teamMembers = [
   {
     imgUrl: team01,
-    name: "Sudhanshu kunwar",
+    name: "Sudhanshu Kunwar",
     position: "Full Stack & Machine Learning Developer",
     linkedin: "https://www.linkedin.com/in/sudhanshu-kunwar-465bbb376/",
     github: "https://github.com/Sudhanshukunwar",
@@ -95,10 +95,15 @@ function AboutPage() {
   };
 
   return (
-    <section className="our__team">
+    <section className="wrap section">
       <div className="container">
         <div className="team__content">
-          <h6 className="subtitle"></h6>
+          <h1>About MediMind</h1>
+          <p>
+            MediMind is an educational project that explores how machine
+            learning interprets measurements and medical images. Its results can
+            be wrong and should be reviewed with a clinician.
+          </p>
           <h2>
             Meet <span className="highlight">Our Team</span>
           </h2>
@@ -120,6 +125,7 @@ function AboutPage() {
                 <div className="team__member-social">
                   <span>
                     <a
+                      aria-label={item.name + " on linkedin"}
                       href={item.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -129,6 +135,7 @@ function AboutPage() {
                   </span>
                   <span>
                     <a
+                      aria-label={item.name + " on github"}
                       href={item.github}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -138,6 +145,7 @@ function AboutPage() {
                   </span>
                   <span>
                     <a
+                      aria-label={item.name + " on instagram"}
                       href={item.instagram}
                       target="_blank"
                       rel="noopener noreferrer"

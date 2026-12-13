@@ -1,3 +1,4 @@
+import { allowGuest, startGuest } from "../utils/guest.js";
 import { Router } from "express";
 import {
   loginUser,
@@ -15,10 +16,11 @@ const router = Router();
 
 router.route("/register").post(registerUser);
 
+router.post("/guest", startGuest);
 router.route("/login").post(loginUser);
 
 //secured routes
-router.route("/logout").post(verifyJWT, logoutUser);
+router.route("/logout").post(allowGuest(verifyJWT), logoutUser);
 router.route("/refresh-token").post(refreshAccessToken);
 router.route("/change-password").post(verifyJWT, changeCurrentPassword);
 router.route("/current-user").get(getCurrentUser);
@@ -28,5 +30,3 @@ router.route("/update-account").patch(verifyJWT, updateAccountDetails);
 router.route("/profile").get(getProfile);
 
 export default router;
-
-

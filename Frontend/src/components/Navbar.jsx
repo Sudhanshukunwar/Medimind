@@ -1,156 +1,76 @@
-import React, { useContext, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { FaBars, FaTimes } from "react-icons/fa";
-import logo from "../assets/medimind-logo.png";
+import React, { useContext, useState, useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { FiActivity, FiMenu, FiX, FiLogOut } from "react-icons/fi";
+import Chatbot from "./Chatbot";
 import { UserContext } from "../context/UserContext";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
-function Navbar() {
-  const { userInfo, setUserInfo, loading } = useContext(UserContext); 
-  const [isMobile, setIsMobile] = useState(false);
-
-  const logout = async () => {
-    try {
-      const response = await fetch(
-        import.meta.env.VITE_API_URL + "/api/v1/users/logout",
-        {
-          credentials: "include",
-          method: "POST",
-        }
-      );
-      if (response.ok) {
-        setUserInfo(null);
-        toast.success("You have been logged out successfully!", {
-          autoClose: 2000,
-        });
-        setTimeout(() => {
-          window.location = "/"; 
-        }, 2000);
-      }
-    } catch (error) {
-      console.error("Logout failed with error:", error);
-    }
-  };
-
-  const username = userInfo?.data?.username;
-
-  const toggleMobileMenu = () => {
-    setIsMobile(!isMobile);
-  };
-
-  const handleLinkClick = () => {
-    if (isMobile) {
-      setIsMobile(false);
-    }
-  };
-
-  if (loading) {
-    return null; 
-  }
-
+export function Brand() {
   return (
-    <nav className="navbar">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-      />
-      <div className="navbar-logo">
-        <img src={logo} alt="MediMind" />
-      </div>
-      <div className={`navbar-links ${isMobile ? "mobile active" : ""}`}>
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            isActive ? "navbar-link active" : "navbar-link"
-          }
-          onClick={handleLinkClick}
-        >
-          Home
-        </NavLink>
-        <NavLink
-          to="/predictors"
-          className={({ isActive }) =>
-            isActive ? "navbar-link active" : "navbar-link"
-          }
-          onClick={handleLinkClick}
-        >
-          Predictors
-        </NavLink>
-
-        {/* --- ADDED DASHBOARD LINK (ONLY FOR LOGGED IN USERS) --- */}
-        {username && (
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              isActive ? "navbar-link active" : "navbar-link"
-            }
-            onClick={handleLinkClick}
-          >
-            Dashboard
-          </NavLink>
-        )}
-
-        <NavLink
-          to="/about"
-          className={({ isActive }) =>
-            isActive ? "navbar-link active" : "navbar-link"
-          }
-          onClick={handleLinkClick}
-        >
-          About us
-        </NavLink>
-
-        {username ? (
-          <div className={`navbar-auth ${isMobile ? "mobile" : ""}`}>
-            <span
-              style={{
-                fontFamily: "Arial, sans-serif",
-                fontWeight: "bold",
-                fontSize: "1.2rem",
-              }}
-            >
-              Hello, {username}
-            </span>
-            <button
-              onClick={logout}
-              className="btn btn-logout"
-              style={{ cursor: "pointer" }}
-            >
-              Logout
-            </button>
-          </div>
-        ) : (
-          <div className={`navbar-auth ${isMobile ? "mobile" : ""}`}>
-            <NavLink
-              to="/login"
-              className="btn btn-login"
-              onClick={handleLinkClick}
-            >
-              Log In
-            </NavLink>
-            <NavLink
-              to="/signup"
-              className="btn btn-signup"
-              onClick={handleLinkClick}
-            >
-              Sign Up
-            </NavLink>
-          </div>
-        )}
-      </div>
-      <div className="hamburger" onClick={toggleMobileMenu}>
-        {isMobile ? <FaTimes size={30} /> : <FaBars size={30} />}
-      </div>
-    </nav>
+    <Link className="brand" to="/">
+      <span>
+        <FiActivity />
+      </span>
+      MediMind
+    </Link>
   );
 }
-
-export default Navbar;
+export default function Navbar() {
+  const { userInfo, loading, logout } = useContext(UserContext),
+    [open, set] = useState(false),
+    { pathname } = useLocation();
+  useEffect(() => {
+    set(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return (
+    <header
+      onKeyDown={(e) => {
+        if (e.key === "Escape") set(false);
+      }}
+    >
+      <div className="wrap bar">
+        <Brand />
+        <Chatbot />
+        <button
+          aria-expanded={open}
+          aria-controls="links"
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="toggle"
+          onClick={() => set(!open)}
+        >
+          {open ? <FiX /> : <FiMenu />}
+        </button>
+        <nav
+          id="links"
+          className={open ? "expanded" : ""}
+          onClick={() => set(false)}
+        >
+          <NavLink to="/">Home</NavLink>
+          <NavLink to="/predictors">Predictors</NavLink>
+          {userInfo && <NavLink to="/dashboard">Dashboard</NavLink>}
+          <NavLink to="/about">About us</NavLink>
+          <div className="actions">
+            {!loading &&
+              (userInfo ? (
+                <>
+                  <Link className="identity" to="/dashboard/profile">
+                    {userInfo.data.username}
+                  </Link>
+                  <button className="outline" onClick={logout}>
+                    <FiLogOut />
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login">Log in</Link>
+                  <Link className="primary" to="/signup">
+                    Sign up
+                  </Link>
+                </>
+              ))}
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
