@@ -47,7 +47,6 @@ export function Conversation({ close }) {
           </button>
         )}
       </div>
-      <small>Typed questions go to Gemini. Omit identifying details. AI can be wrong. For emergencies, call local emergency services.</small>
       {userInfo && (
         <button type="button" className="latest" disabled={busy} onClick={(e) => send(e, true)}>
           Explain my latest result
