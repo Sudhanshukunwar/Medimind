@@ -9,7 +9,7 @@ export function Conversation({ close }) {
   const name = userInfo?.data?.fullname?.trim().split(/\s+/)[0];
   const [rows, set] = useState([
       {
-        text: "Hello, I’m MediBot. What would you like to understand about your report?",
+        text: (name ? "Hello, " + name : "Hello") + ". I am MediBot. Ask about symptoms, medical tests or care options.",
       },
     ]),
     [message, write] = useState(""),
@@ -65,7 +65,7 @@ export function Conversation({ close }) {
         <form onSubmit={send}>
           <input
             aria-label="Message MediBot"
-            placeholder="Ask MediBot…"
+            placeholder="Ask about your health…" maxLength={1600}
             value={message}
             onChange={(e) => write(e.target.value)}
           />
