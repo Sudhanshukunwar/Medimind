@@ -1,32 +1,36 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFName, PDFDocument, StandardFonts, rgb } from "pdf-lib";
 export async function downloadReport(title, rows, result) {
-  const doc = await PDFDocument.create(),
-    page = doc.addPage([620, 877]);
+  const response = await fetch("/Report.pdf");
+  if (!response.ok) throw new Error("Report template unavailable");
+  const doc = await PDFDocument.load(await response.arrayBuffer());
+  const page = doc.getPage(0);
+  const { height } = page.getSize();
   doc.setTitle("MediMind | " + title + " report");
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const ink = rgb(0.07, 0.18, 0.25),
-    teal = rgb(0.02, 0.36, 0.36),
-    muted = rgb(0.27, 0.37, 0.43),
-    pale = rgb(0.91, 0.96, 0.95);
-  const block = (x, y, width, height, color) =>
-    page.drawRectangle({ x, y, width, height, color });
-  const draw = (text, x, y, size, color = ink, font = regular) =>
-    page.drawText(text, { x, y, size, color, font });
-  block(0, 787, 620, 90, teal);
-  draw("MediMind", 44, 824, 26, rgb(1, 1, 1), bold);
-  draw(new Date().toISOString().slice(0, 10), 478, 825, 15, rgb(1, 1, 1));
-  draw(title + " report", 44, 730, 27, ink, bold);
-  block(44, 640, 532, 62, pale);
-  draw("Model prediction: " + result, 60, 663, 18, teal, bold);
-  let y = 600;
+  const blue = rgb(0.02, 0.27, 0.62);
+  // The original stationery includes demo contacts and a mail link.
+  page.node.delete(PDFName.of("Annots"));
+  page.drawRectangle({ x: 210, y: 51, width: 358, height: 52, color: rgb(1, 1, 1) });
+  page.drawText("Sample contacts", { x: 220, y: 89, size: 10, font: bold, color: blue });
+  page.drawText("hello@medimind.example", { x: 220, y: 73, size: 11, font: regular });
+  page.drawText("+1 (202) 555-0147", { x: 400, y: 73, size: 11, font: regular });
+  page.drawText("https://medimind-three.vercel.app", {
+    x: 220, y: 56, size: 11, font: regular, color: blue,
+  });
+  page.drawText(title + " report", { x: 50, y: height - 180, font: bold, size: 20, color: blue });
+  page.drawText(new Date().toISOString().slice(0, 10), {
+    x: 50, y: height - 204, font: regular, size: 12,
+  });
+  let y = height - 250;
   for (const [key, value] of rows) {
-    draw(key, 45, y, 14, muted);
+    const line = key + ": " + value;
     try {
-      const size = Math.min(15, 194 / bold.widthOfTextAtSize(value, 1));
+      const size = Math.min(12, 490 / regular.widthOfTextAtSize(line, 1));
       if (size < 10) throw new Error("Long name");
-      draw(value, 375, y, size, ink, bold);
+      page.drawText(line, { x: 50, y, size, font: regular });
     } catch {
+      page.drawText(key + ":", { x: 50, y, size: 12, font: regular });
       // Only render unsupported names as an image. Keep the rest selectable.
       const canvas = document.createElement("canvas");
       canvas.width = 1040;
@@ -43,18 +47,12 @@ export async function downloadReport(title, rows, result) {
       });
       y -= 32;
     }
-    block(45, y - 11, 530, 0.65, pale);
-    y -= 34;
+    y -= 20;
   }
-  draw("Educational use only", 44, 104, 16, teal, bold);
-  draw(
-    "This result cannot confirm or rule out a condition.",
-    44,
-    77,
-    14,
-    muted,
-  );
-  draw("Review it with a qualified clinician.", 44, 55, 14, muted);
+  page.drawText("Prediction Result: " + result, { x: 50, y, size: 12, font: bold });
+  page.drawText("This prediction cannot confirm or rule out a condition. Review it with a clinician.", {
+    x: 50, y: y - 36, size: 11, font: regular,
+  });
   const url = URL.createObjectURL(
     new Blob([await doc.save()], { type: "application/pdf" }),
   );
