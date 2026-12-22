@@ -1,0 +1,38 @@
+services:
+  web:
+    build: ./Frontend
+    image: medimind-web:local
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      api:
+        condition: service_healthy
+  api:
+    build: ./Backend
+    image: medimind-api:local
+    environment:
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET:?Set ACCESS_TOKEN_SECRET}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?Set REFRESH_TOKEN_SECRET}
+      ACCESS_TOKEN_EXPIRY: 1d
+      REFRESH_TOKEN_EXPIRY: 10d
+      CORS_ORIGIN: http://localhost:8080
+      MONGODB_URI: mongodb://mongo:27017
+      ML_API_URL: https://sudhanshu4-medimind-ai-engine.hf.space
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8000/api/v1/users/profile').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  mongo:
+    image: mongo:7
+    volumes: ["data:/data/db"]
+    healthcheck:
+      test: ["CMD","mongosh","--quiet","--eval","db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  data:

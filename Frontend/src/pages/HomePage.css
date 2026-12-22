@@ -1,0 +1,162 @@
+.home {
+  background: white;
+}
+.consultation {
+  position: relative;
+  isolation: isolate;
+  background: #d7ebff;
+  padding-block: clamp(40px, 4.3vw, 80px);
+}
+.consultation > img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 51% 24%;
+}
+.welcome {
+  width: min(50%, 584px);
+  padding: clamp(38px, 4.2vw, 64px);
+  border-radius: 6px 30% 6px 24%;
+  color: white;
+  background: linear-gradient(120deg, #082e78f7, #1151c4ee 85%);
+}
+.welcome span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  font-size: .78rem;
+  letter-spacing: .15em;
+  font-weight: 800;
+}
+.welcome span svg {
+  color: #9de4ff;
+  font-size: 24px;
+}
+.welcome h1 {
+  margin-top: 20px;
+  font-size: clamp(2.65rem, 4.8vw, 4.45rem);
+  letter-spacing: -.05em;
+  line-height: 1.06;
+}
+.welcome em {
+  color: #a6e4ff;
+  font-style: normal;
+}
+.welcome p {
+  color: #f4f8ff;
+  margin: 22px 0 30px;
+  font-size: clamp(1rem, 1.32vw, 1.17rem);
+  max-width: 420px;
+  line-height: 1.6;
+}
+.welcome .primary, .welcome .primary:hover {
+  color: #113f99;
+  background: white;
+}
+.welcome .outline {
+  color: white;
+  border-color: #b3cdff;
+  background: transparent;
+}
+.welcome .actions a:hover {
+  color: #062960;
+  background: #d7f1ff;
+}
+.checks, #how-it-works {
+  padding-block: clamp(32px, 4vw, 68px);
+}
+.home h2 {
+  font-size: clamp(1.55rem, 2.65vw, 2.35rem);
+}
+.checks .sectionHead {
+  margin-bottom: 24px;
+}
+.checks .sectionHead a {
+  padding-block: 10px;
+}
+.checks .notice {
+  margin-bottom: 0;
+}
+.test {
+  border-radius: 20px 48px 20px 20px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tint) 63%, white), white);
+  border-color: var(--tint);
+}
+.test .glyph {
+  border-radius: 50%;
+  background: white;
+}
+.test > svg {
+  color: var(--tone);
+  right: 28px;
+}
+#how-it-works {
+  background: #eef5ff;
+}
+#how-it-works ol {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+}
+#how-it-works li svg {
+  color: var(--blue);
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+.home footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 24px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (min-width: 1650px) {
+  .consultation { padding-block: 6vw; }
+}
+@media (max-width: 1060px) {
+  .welcome { width: 53%; padding: 36px; }
+  .welcome .actions a { padding-inline: 14px; font-size: .93rem; }
+}
+@media (max-width: 860px) {
+  .consultation > img { object-position: 45% top; }
+  .welcome { padding: 32px 24px; width: 55%; }
+  .welcome h1 { font-size: 5vw; }
+  .welcome .actions { gap: 8px; }
+  .welcome .actions a { padding-inline: 12px; font-size: .86rem; }
+}
+@media (max-width: 720px) {
+  .consultation { padding: 0; background: white; }
+  .consultation > img {
+    position: relative;
+    display: block;
+    height: clamp(230px, 66vw, 330px);
+    object-position: 94% 22%;
+  }
+  .welcome {
+    width: 100%;
+    margin-top: -38px;
+    border-radius: 4px 72px 4px 54px;
+    padding: 28px clamp(20px, 6vw, 38px) 32px;
+  }
+  .welcome h1 { font-size: clamp(2rem, 9.3vw, 3rem); margin-top: 12px; }
+  .welcome span { font-size: .67rem; }
+  .welcome p { margin: 14px 0 20px; }
+  .welcome .actions a { flex: auto; }
+  .test { border-radius: 16px 32px 16px 16px; }
+  .test > svg { right: 16px; }
+  #how-it-works ol { grid-template-columns: 1fr; gap: 24px; }
+  .checks .sectionHead { margin-bottom: 16px; }
+  .checks .sectionHead a { font-size: .875rem; }
+}
+@media (max-width: 380px) {
+  .welcome .actions a { width: 100%; }
+  .checks .sectionHead a { display: none; }
+}

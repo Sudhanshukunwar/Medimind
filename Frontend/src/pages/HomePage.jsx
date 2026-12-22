@@ -1,47 +1,65 @@
 import React, { useContext } from "react";
 import { Link } from "react-router-dom";
-import { FiArrowRight, FiActivity } from "react-icons/fi";
+import { FiArrowRight, FiActivity, FiFileText, FiUploadCloud, FiClipboard } from "react-icons/fi";
 import { Cards } from "./PredictorsPage";
 import { UserContext } from "../context/UserContext";
-import visual from "../assets/heartbeat.svg";
+import consultation from "../assets/consultation.png";
+import { Brand } from "../components/Navbar";
+import "./HomePage.css";
+
+const steps = [
+  [FiClipboard, "Choose a predictor", "Pick the health check that matches your report or image."],
+  [FiUploadCloud, "Add your information", "Enter measurements or upload a supported file. You can also try a sample."],
+  [FiFileText, "Review your result", "Download a PDF and bring your questions to a healthcare professional."],
+];
+
 export default function HomePage() {
   const { userInfo } = useContext(UserContext);
   return (
-    <main className="wrap home">
-      <section className="hero">
-        <div>
-          <span className="kicker">
-            <FiActivity /> AI health guide
-          </span>
-          <h1>
-            Understand your
-            <br />
-            <em>health reports.</em>
-          </h1>
-          <p>
-            Explore four health predictors, review your results and save a
-            report to discuss with your clinician.
-          </p>
-          <div className="actions">
-            <Link className="primary" to="/predictors">
-              Explore predictors <FiArrowRight />
-            </Link>
-            <Link className="outline" to={userInfo ? "/dashboard" : "/login"}>
-              {userInfo ? "My dashboard" : "Log in"}
-            </Link>
+    <main className="home">
+      <section className="consultation">
+        <img src={consultation} alt="" fetchPriority="high" />
+        <div className="wrap">
+          <div className="welcome">
+            <span><FiActivity /> AI health predictors</span>
+            <h1>Your health,<br /><em>made clearer.</em></h1>
+            <p>Turn your measurements and medical images into a report you can discuss with your doctor.</p>
+            <div className="actions">
+              <Link className="primary" to="/predictors">Explore predictors <FiArrowRight /></Link>
+              <a className="outline" href="#how-it-works">How it works</a>
+            </div>
           </div>
         </div>
-        <img src={visual} alt="" />
       </section>
-      <div className="sectionHead">
-        <h2>Health predictors</h2>
-        <span>Choose a check to begin</span>
-      </div>
-      <Cards />
-      <p className="notice">
-        These tools are for learning. A model prediction cannot diagnose or rule
-        out a condition.
-      </p>
+      <section className="wrap checks">
+        <div className="sectionHead">
+          <h2>Health predictors</h2>
+          <Link to="/predictors">View all <FiArrowRight /></Link>
+        </div>
+        <Cards />
+        <p className="notice">For educational use. A prediction cannot diagnose or rule out a condition.</p>
+      </section>
+      <section id="how-it-works">
+        <div className="wrap">
+          <h2>How it works</h2>
+          <ol>
+            {steps.map(([Icon, title, detail], index) => (
+              <li key={title}>
+                <Icon aria-hidden="true" />
+                <h3>{index + 1}. {title}</h3>
+                <p>{detail}</p>
+              </li>
+            ))}
+          </ol>
+          <Link className="primary" to={userInfo ? "/dashboard" : "/login"}>
+            {userInfo ? "My dashboard" : "Log in or try as guest"} <FiArrowRight />
+          </Link>
+        </div>
+      </section>
+      <footer className="wrap">
+        <Brand />
+        <Link to="/about">About MediMind</Link>
+      </footer>
     </main>
   );
 }
