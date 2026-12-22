@@ -1,0 +1,82 @@
+name: MediMind containers
+on:
+  pull_request:
+  push:
+    branches: [main, 'preview/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.mjs
+      - name: Start isolated stack
+        run: |
+          export ACCESS_TOKEN_SECRET=$(openssl rand -hex 32)
+          export REFRESH_TOKEN_SECRET=$(openssl rand -hex 32)
+          docker compose up --build --wait --wait-timeout 150
+      - name: Check navigation, guest session and report imports
+        run: |
+          base=http://localhost:8080
+          curl -fsS --retry 5 --retry-connrefused "$base/predictors/heart" | grep -q 'id="root"'
+          curl -fsS -c "$RUNNER_TEMP/session" -X POST "$base/api/v1/users/guest" | jq -e '.data.user.guest == true'
+          curl -fsS -b "$RUNNER_TEMP/session" "$base/api/v1/users/profile" | jq -e '.data.guest == true'
+          for type in Heart Diabetes; do
+            file="Frontend/public/ReportTemplate/$type/${type}_Suffering.pdf"
+            if [[ "$type" == Heart ]]; then file=Frontend/public/ReportTemplate/Heart/HeartReport_Suffering.pdf; fi
+            curl -fsS -F "pdfFile=@$file" "$base/api/pdf/${type,,}-scraper" | jq -e 'type == "object" and length > 0'
+          done
+      - name: Test delivery to a disposable registry
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        run: |
+          docker run -d --rm -p 127.0.0.1:5000:5000 registry:2
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:5000/v2/
+          for component in web api; do
+            target="127.0.0.1:5000/medimind-$component:$GITHUB_SHA"
+            source="medimind-$component:local"
+            docker tag "$source" "$target"
+            docker push "$target"
+            docker image rm "$target"
+            docker pull "$target"
+            test "$(docker inspect -f '{{.Id}}' "$source")" = "$(docker inspect -f '{{.Id}}' "$target")"
+          done
+      - name: Preserve verified images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save medimind-web:local medimind-api:local | gzip > "$RUNNER_TEMP/images.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: verified-images
+          path: ${{ runner.temp }}/images.tar.gz
+          retention-days: 1
+          compression-level: 0
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-images
+      - name: Publish tested images to GitHub Container Registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker load -i images.tar.gz
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for component in web api; do
+            target="ghcr.io/${GITHUB_REPOSITORY,,}-$component:$GITHUB_SHA"
+            docker tag "medimind-$component:local" "$target"
+            docker push "$target"
+          done

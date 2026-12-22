@@ -1,15 +1,13 @@
 import React, { useContext, useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { FiActivity, FiMenu, FiX, FiLogOut } from "react-icons/fi";
+import { FiMenu, FiX, FiLogOut } from "react-icons/fi";
+import logo from "../assets/medimind-logo.png";
 import Chatbot from "./Chatbot";
 import { UserContext } from "../context/UserContext";
 export function Brand() {
   return (
     <Link className="brand" to="/">
-      <span>
-        <FiActivity />
-      </span>
-      MediMind
+      <img src={logo} alt="MediMind" />
     </Link>
   );
 }

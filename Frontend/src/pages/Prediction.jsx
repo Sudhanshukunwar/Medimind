@@ -335,10 +335,6 @@ export default function Prediction({ type }) {
                 );
               })}
             </div>
-            <p className="notice">
-              For educational use. Only submit files you have permission to
-              share. Remove identifying details before uploading.
-            </p>
             <button className="primary">
               {busy || "Get prediction"} <FiArrowRight />
             </button>
