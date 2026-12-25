@@ -1,134 +1,118 @@
-MediMind
+# MediMind
 
-Welcome to MediMind
+[Live app](https://medimind-three.vercel.app/) · [Sample reports](Frontend/public/ReportTemplate) · [Model service](https://huggingface.co/spaces/Sudhanshu4/medimind-ai-engine) · [Docker guide](CONTAINERS.md)
 
-This is my project, MediMind. It is an AI-powered healthcare application built to demonstrate how machine learning and artificial intelligence can be used to help predict serious health conditions.
+I built MediMind to explore what happens after a health prediction. A model can give you a result, but you may still want to understand the measurements behind it, compare them with an earlier report, or ask what an unfamiliar term means. MediMind brings those steps into one dashboard.
 
-It is a complete full-stack application consisting of a modern frontend and a powerful backend. The backend combines Node.js for web functionality and Python for machine learning and artificial intelligence processing.
+The app includes four prediction tools, a personal health tracker, and a medical Q&A assistant called MediBot.
 
-What Can It Do?
+> MediMind is an educational project. A prediction cannot confirm or rule out a condition. Use sample data when exploring the app and consult a qualified clinician for medical decisions.
 
-The application includes four main prediction modules:
+## Try it without an account
 
-Heart Disease Prediction
+1. Open the [live app](https://medimind-three.vercel.app/) and choose **Log in as guest**.
+2. Download the [sample diabetes report](Frontend/public/ReportTemplate/Diabetes/Diabetes_Suffering.pdf). Open the diabetes predictor, import the PDF, and check the values before submitting.
+3. Download the prediction as a PDF. Open **Dashboard → Health → Scan report** to try extracting measurements from the original sample.
+4. Review the extracted values, units, and date before saving. Open **Trends** to see the reading, or preview the sample chart to see how several readings look over time.
 
-Users can enter patient information such as age, cholesterol levels, and other medical parameters to predict the likelihood of heart disease.
+Guest sessions last one hour. Refreshing the page or logging out clears guest history.
 
-Diabetes Prediction
+## Prediction tools
 
-This module uses a Naive Bayes machine learning model to predict diabetes based on patient data.
+| Predictor | Input | Examples |
+| --- | --- | --- |
+| Heart disease | 13 clinical measurements entered manually or imported from a PDF | [Heart reports](Frontend/public/ReportTemplate/Heart) |
+| Diabetes | 8 values including glucose, blood pressure, BMI, and age | [Diabetes reports](Frontend/public/ReportTemplate/Diabetes) |
+| Lung cancer | A lung CT image | [Lung images](Frontend/public/ReportTemplate/Lung) |
+| Breast cancer | A breast tissue histopathology image | [Breast images](Frontend/public/ReportTemplate/Breast) |
 
-Lung Cancer Detection
+Extract the image ZIP files before uploading an individual image. Each image model expects a specific type of scan or tissue image.
 
-Users can upload CT scan images, which are analyzed by a TensorFlow/Keras deep learning model to detect possible signs of lung cancer.
+**What changes a result?** The comparison tool reruns the model after you change one input or mask part of an image. You can see whether the output changes without adding another entry to your prediction history. This is an experimental sensitivity check. It does not establish a medical cause or provide a clinically validated explanation.
 
-Breast Cancer Detection
+## The Health dashboard
 
-This module uses a deep learning model to analyze histopathological images and identify indications of breast cancer.
+- **Profile and trends** — Record age, height, weight, allergies, conditions, and medications. Track glucose, blood pressure, BMI, weight, and pulse over time.
+- **Report scanner** — Extract measurements from English PDFs, scans, and photos in your browser. The scanner accepts files up to 12 MB and reads the first five PDF pages. Always check decimal points, units, and dates.
+- **Medicine reminders** — Set a daily time or export a recurring calendar event. In-app reminders depend on the app staying open and active.
+- **Nearby care** — Choose a hospital, specialist, or pharmacy and enter a neighbourhood to open a Google Maps search.
+- **Mobile access** — Switch to dark mode or install MediMind from a supported browser. Predictions and AI replies still need an internet connection.
 
-Additional Features
+## MediBot and privacy
 
-User Authentication
+MediBot answers health questions in English, Hindi, and Hinglish. Try asking *“What does HbA1c measure?”* or *“Blood pressure ke dono numbers ka kya matlab hai?”*
 
-Secure user registration and login functionality.
+Memory and profile sharing are separate choices. Memory lets MediBot reuse recent messages. Turning it off clears saved chat. Profile sharing lets it use your health details for the current chat and resets when you close the chat.
 
-PDF Report Generation
+| Action | Where the data goes |
+| --- | --- |
+| Save a profile, readings, reminders, or chat memory | Browser storage for the signed-in account on that device. These details do not automatically sync across devices. |
+| Scan a report in the Health dashboard | PDF.js and Tesseract.js process the file in the browser. |
+| Import a PDF in a predictor | The backend extracts the form values using Python. |
+| Run a prediction | The API forwards the model inputs to Hugging Face. Signed-in prediction history is stored in MongoDB. |
+| Ask MediBot a question | The API sends the question to Gemini, along with any recent messages or health context you opted to share. |
 
-After receiving a prediction, users can download a personalized PDF report containing the MediMind logo and the current date.
+Use a private device for saved health details. Leave names, contact information, and patient identifiers out of uploads and chat messages.
 
-Custom Branding
+## How it works
 
-The project has been fully customized with the MediMind logo, color scheme, and user interface design.
+The React frontend runs on Vercel. It calls the Express API on Render for authentication, history, PDF imports, predictions, and chat.
 
-Responsive Design
+```text
+React + Vite
+    │
+    └── Node.js + Express
+        ├── MongoDB        Accounts and prediction history
+        ├── Python         Predictor PDF imports
+        ├── Hugging Face   Inference for all four predictors
+        └── Gemini         MediBot replies and response review
+```
 
-The application is fully responsive and optimized for desktop and mobile devices.
+The trained models are hosted separately on [Sudhanshu4/medimind-ai-engine](https://huggingface.co/spaces/Sudhanshu4/medimind-ai-engine) because the model files are large. You can run the web app and API locally without downloading the weights. The default Docker setup still sends prediction requests to the hosted Space.
 
-Technology Stack
+## Run locally with Docker
 
-Frontend
+Install Git, Node.js 22, and Docker with Compose v2. On Windows, use Docker Desktop in Linux container mode.
 
-• React.js – Creates a fast and interactive user interface.
+```sh
+git clone https://github.com/Sudhanshukunwar/Medimind.git
+cd Medimind
+```
 
-• React Router – Handles navigation between pages.
+Generate two temporary signing secrets in the same terminal you will use to start Docker. To enable MediBot, also set the optional `GEMINI_API_KEY` environment variable before starting the stack. Keep secrets out of Git.
 
-• pdf-lib – Generates personalized PDF reports directly in the browser.
+**PowerShell**
 
-• CSS – Provides custom styling, animations, and responsive layouts.
+```powershell
+$env:ACCESS_TOKEN_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$env:REFRESH_TOKEN_SECRET = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+```
 
-Backend
+**macOS or Linux**
 
-• Node.js and Express.js – Handle user authentication, file uploads, API requests, and communication with the frontend.
+```sh
+export ACCESS_TOKEN_SECRET="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+export REFRESH_TOKEN_SECRET="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+```
 
-• Python – Performs machine learning and artificial intelligence processing.
+Start the web app, API, and local MongoDB instance from the repository root.
 
-• child_process – Acts as a bridge between Node.js and Python, allowing the server to execute Python scripts and retrieve prediction results.
+```sh
+docker compose up --build --wait
+```
 
-Machine Learning Technologies
+Open [localhost:8080](http://localhost:8080). Run `docker compose down` to stop the stack. The database volume keeps local accounts and history. Generating new signing secrets invalidates previous sessions.
 
-• TensorFlow and Keras – Used for deep learning models that analyze medical images for lung and breast cancer detection.
+## Tests and deployment
 
-• Scikit-learn – Used for traditional machine learning models such as the Naive Bayes classifier for diabetes prediction.
+Run the automated tests from the repository root.
 
-• Pandas and NumPy – Used for data preprocessing and data manipulation.
+```sh
+node --test tests/*.test.mjs
+```
 
-• Joblib – Used to save and load trained machine learning models efficiently.
+The [test suite](tests) covers medical input handling, lung prediction responses, chat safeguards, and Health dashboard logic. These checks verify software behaviour. They do not measure clinical accuracy.
 
-Project Setup and Installation
+[GitHub Actions](https://github.com/Sudhanshukunwar/Medimind/actions) builds the Docker stack and checks guest sessions, routes, and PDF imports. On pushes to `main`, the workflow publishes the web and API images to GitHub Container Registry with the commit SHA as the tag.
 
-Requirements
-
-• Node.js (Version 18 or later)
-
-• Python (Version 3.11 or later)
-
-• Git
-
-Clone the Repository
-
-git clone https://github.com/your-username/MediMind.git
-
-cd MediMind
-
-Backend Setup
-
-cd Backend
-
-npm install
-
-python -m venv venv
-
-Activate the virtual environment:
-
-Windows:
-
-.\venv\Scripts\activate
-
-macOS/Linux:
-
-source venv/bin/activate
-
-Install Python dependencies:
-
-pip install -r requirements.txt
-
-Frontend Setup
-
-cd Frontend
-
-npm install
-
-Running the Project
-
-Backend Server:
-
-npm run dev
-
-Frontend Server:
-
-npm run dev
-
-The application will be available at:
-
-http://localhost:5173
-https://medimind-three.vercel.app/
+Vercel and Render deploy independently through their Git integrations. Updating this repository leaves the Hugging Face models unchanged. See [CONTAINERS.md](CONTAINERS.md) for details.
