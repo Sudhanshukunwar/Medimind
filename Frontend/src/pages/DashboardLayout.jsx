@@ -1,7 +1,8 @@
 import React, { useContext, useState, useEffect } from "react";
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { UserContext, api } from "../context/UserContext";
 import {
+  FiHeart,
   FiPieChart,
   FiClock,
   FiUser,
@@ -9,6 +10,7 @@ import {
   FiPlus,
 } from "react-icons/fi";
 export default function DashboardLayout() {
+  const location = useLocation();
   const {
     userInfo: { data: user },
     entries,
@@ -43,6 +45,7 @@ export default function DashboardLayout() {
       <nav aria-label="Dashboard" className="tabs">
         {[
           ["", "Overview", FiPieChart],
+          ["health", "Health", FiHeart],
           ["history", "History", FiClock],
           ["chat", "MediBot", FiMessageCircle],
           ["profile", "Profile", FiUser],
@@ -53,7 +56,7 @@ export default function DashboardLayout() {
           </NavLink>
         ))}
       </nav>
-      {user.guest && (
+      {user.guest && location.pathname !== "/dashboard/health" && (
         <p className="notice">
           Guest session · Results clear when you refresh or log out.
         </p>

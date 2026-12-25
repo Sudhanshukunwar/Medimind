@@ -18,6 +18,7 @@ import {
 } from "../utils/fields";
 import { resultText, classify } from "../utils/results";
 import { parseLungResult } from "../utils/lungResult";
+import Compare from "../Compare";
 import { tests } from "./PredictorsPage";
 const heartLabels = [
   "HeartReport_Suffering.pdf",
@@ -199,6 +200,7 @@ export default function Prediction({ type }) {
               </div>
             ))}
           </dl>
+          <Compare {...{ type, fields, values, file, result, title }} />
           <div className="actions">
             <button className="primary" disabled={!!busy} onClick={download}>
               <FiDownload />
