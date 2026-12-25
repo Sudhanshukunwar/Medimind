@@ -1,12 +1,28 @@
+<div align="center">
+
 # MediMind
 
-[Live app](https://medimind-three.vercel.app/) · [Sample reports](Frontend/public/ReportTemplate) · [Model service](https://huggingface.co/spaces/Sudhanshu4/medimind-ai-engine) · [Docker guide](CONTAINERS.md)
+**Explore health predictions, track measurements, and ask questions about your reports.**
 
-I built MediMind to explore what happens after a health prediction. A model can give you a result, but you may still want to understand the measurements behind it, compare them with an earlier report, or ask what an unfamiliar term means. MediMind brings those steps into one dashboard.
+[Open MediMind](https://medimind-three.vercel.app/) · [Try a sample](#try-it-without-an-account) · [Run locally](#run-locally-with-docker) · [Model service](https://huggingface.co/spaces/Sudhanshu4/medimind-ai-engine)
 
-The app includes four prediction tools, a personal health tracker, and a medical Q&A assistant called MediBot.
+[![MediMind homepage with the Explore predictors button](docs/screenshots/home.jpg)](https://medimind-three.vercel.app/)
 
-> MediMind is an educational project. A prediction cannot confirm or rule out a condition. Use sample data when exploring the app and consult a qualified clinician for medical decisions.
+</div>
+
+I built MediMind around a question I kept coming back to. **What do you do after you get a prediction?** You might want to check the numbers behind it, compare them with an earlier report, or find out what a medical term means. MediMind brings those steps together in one dashboard.
+
+> [!NOTE]
+> MediMind is an educational project. A prediction cannot confirm or rule out a condition. Use sample data to explore the app and consult a qualified clinician for medical decisions.
+
+## Inside MediMind
+
+| Scan a report | Follow a trend |
+| --- | --- |
+| [![Report scanner showing glucose and BMI extracted from a sample PDF](docs/screenshots/scanner.jpg)](docs/screenshots/scanner.jpg) | [![Dark mode dashboard showing six days of sample glucose readings](docs/screenshots/trends.jpg)](docs/screenshots/trends.jpg) |
+| Check extracted values and units before saving a reading. | Compare readings over time and switch between measurements. |
+
+*These screenshots use sample data. Select either image to see it at full size.*
 
 ## Try it without an account
 
@@ -18,6 +34,8 @@ The app includes four prediction tools, a personal health tracker, and a medical
 Guest sessions last one hour. Refreshing the page or logging out clears guest history.
 
 ## Prediction tools
+
+[![MediMind predictor selection with heart disease, diabetes, lung cancer, and breast cancer options](docs/screenshots/predictors.jpg)](https://medimind-three.vercel.app/predictors)
 
 | Predictor | Input | Examples |
 | --- | --- | --- |
@@ -54,7 +72,7 @@ Memory and profile sharing are separate choices. Memory lets MediBot reuse recen
 
 Use a private device for saved health details. Leave names, contact information, and patient identifiers out of uploads and chat messages.
 
-## How it works
+## Architecture
 
 The React frontend runs on Vercel. It calls the Express API on Render for authentication, history, PDF imports, predictions, and chat.
 
@@ -103,7 +121,7 @@ docker compose up --build --wait
 
 Open [localhost:8080](http://localhost:8080). Run `docker compose down` to stop the stack. The database volume keeps local accounts and history. Generating new signing secrets invalidates previous sessions.
 
-## Tests and deployment
+## Testing and deployment
 
 Run the automated tests from the repository root.
 
@@ -116,3 +134,5 @@ The [test suite](tests) covers medical input handling, lung prediction responses
 [GitHub Actions](https://github.com/Sudhanshukunwar/Medimind/actions) builds the Docker stack and checks guest sessions, routes, and PDF imports. On pushes to `main`, the workflow publishes the web and API images to GitHub Container Registry with the commit SHA as the tag.
 
 Vercel and Render deploy independently through their Git integrations. Updating this repository leaves the Hugging Face models unchanged. See [CONTAINERS.md](CONTAINERS.md) for details.
+
+[Back to top](#medimind)
