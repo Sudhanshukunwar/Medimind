@@ -70,7 +70,7 @@ function numericPredictor(type, title) {
       const result =
         (Number(prediction) ? "Suffering from " : "Not suffering from ") +
         title;
-      await saveToHistory(req.user?._id, title, result);
+      if (!req.comparison) await saveToHistory(req.user?._id, title, result);
       return res.json({ prediction: Number(prediction), result });
     } catch {
       return res
@@ -108,7 +108,7 @@ const lungpred = asyncHandler(async (req, res) => {
       return res.status(502).json({ error: "Unexpected lung prediction" });
     }
 
-    await saveToHistory(req.user?._id, "Lung Cancer", result.result);
+    if (!req.comparison) await saveToHistory(req.user?._id, "Lung Cancer", result.result);
     return res.status(200).json(result);
   } catch (error) {
     console.error("Lung prediction request failed:", error.message);
@@ -143,7 +143,7 @@ const breastpred = asyncHandler(async (req, res) => {
         : "";
     if (!["cancerous", "non-cancerous"].includes(finalResult))
       throw new Error("Unknown image result");
-    await saveToHistory(req.user?._id, "Breast Cancer", finalResult);
+    if (!req.comparison) await saveToHistory(req.user?._id, "Breast Cancer", finalResult);
     deleteFile(filePath);
     return res.status(200).json({ prediction: finalResult });
   } catch (error) {

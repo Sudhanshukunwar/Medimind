@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { FiMenu, FiX, FiLogOut } from "react-icons/fi";
 import logo from "../assets/medimind-logo.png";
+import {Theme} from "../Health";
 import Chatbot from "./Chatbot";
 import { UserContext } from "../context/UserContext";
 export function Brand() {
@@ -27,7 +28,7 @@ export default function Navbar() {
     >
       <div className="wrap bar">
         <Brand />
-        <Chatbot />
+        <Chatbot /><Theme/>
         <button
           aria-expanded={open}
           aria-controls="links"

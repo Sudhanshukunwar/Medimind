@@ -1,0 +1,256 @@
+.theme {
+  order: 1;
+  border-radius: 50%;
+  background: #eaf2ff;
+  color: #1549a9;
+  min-width: 44px;
+  height: 44px;
+}
+.hub {
+  min-width: 0;
+}
+.hubTop,
+.logRow,
+.toolNav,
+.toolNav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hubTop {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.hubTop p {
+  margin: 4px 0;
+}
+.toolNav {
+  flex-wrap: wrap;
+  margin: 20px 0;
+  gap: 8px;
+}
+.toolNav button {
+  padding: 12px 17px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: white;
+  gap: 8px;
+}
+.toolNav button[aria-pressed="true"] {
+  background: #174db5;
+  color: white;
+  border-color: #174db5;
+}
+.hub label,
+.compare label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+.hub input,
+.hub select,
+.compare input,
+.compare select,
+.memory select {
+  display: block;
+  background: white;
+  color: #153259;
+  border: 1px solid #aabdd9;
+  border-radius: 12px;
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 12px;
+}
+.healthFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.hub form,
+.hub .sectionHead,
+.logRow {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.hub .panel > label {
+  max-width: 310px;
+}
+.hub .panel {
+  border-radius: 24px;
+}
+.hub pre {
+  white-space: pre-wrap;
+  max-height: 230px;
+  overflow: auto;
+}
+.quiet {
+  padding: 40px 16px;
+  color: var(--soft);
+  text-align: center;
+  background: #edf5ff;
+  border-radius: 14px;
+}
+.reading {
+  font-size: 2rem;
+  color: var(--blue);
+}
+.logRow {
+  flex-wrap: wrap;
+}
+.logRow span {
+  flex: 1;
+  min-width: 100px;
+}
+.logRow button,
+.latest {
+  min-height: 44px;
+  min-width: 44px;
+}
+.alarmMsg {
+  position: fixed;
+  bottom: 90px;
+  left: 5%;
+  max-width: 90%;
+  z-index: 25;
+  padding: 20px;
+  background: #12357a;
+  color: white;
+  border-radius: 14px;
+}
+.alarmMsg button {
+  text-decoration: underline;
+}
+.compare,
+.install {
+  margin: 20px 0;
+}
+.compare fieldset {
+  border: 0;
+  margin: 12px 0;
+}
+.memory input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  vertical-align: middle;
+}
+.memory label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.memory {
+  font-size: 0.9rem;
+  overflow: auto;
+  flex: none;
+  max-height: 165px;
+}
+.night {
+  color-scheme: dark;
+  --ink: #edf5ff;
+  --soft: #b4c8e6;
+  --blue: #9bc3ff;
+  --line: #324862;
+  background: #0d1729;
+  color: var(--ink);
+}
+.night
+  :is(
+    .home,
+    header,
+    .bar nav,
+    .auth,
+    .test,
+    .panel,
+    .tabs a.active,
+    .ring > div,
+    .toolNav button:not([aria-pressed="true"]),
+    .outline,
+    input,
+    select,
+    textarea,
+    .conversation p:not(.mine),
+    .notice,
+    .quiet,
+    .toggle,
+    .theme,
+    #how-it-works,
+    .tabs,
+    .glyph,
+    .hub .panel
+  ) {
+  background: #16263f;
+  color: #edf5ff;
+  border-color: #405878;
+}
+.night :is(.home, .auth, .tabs, #how-it-works, .quiet, .notice) {
+  background: #0d1729;
+}
+.night .brand {
+  background: white;
+  border-radius: 12px;
+}
+.night .primary,
+.night .conversation .mine {
+  background: #245ace;
+  color: white;
+}
+.night .welcome .primary {
+  background: white;
+  color: #123586;
+}
+.night .bar nav > a,
+.night .actions > a:not(.primary, .outline),
+.night .tabs a,
+.night .conversation button:not(.primary) {
+  color: #c6ddff;
+}
+.night .glyph {
+  color: var(--tone);
+  background: #edf4ff;
+}
+.night .tabs a.active {
+  background: #23457c;
+}
+@media (max-width: 880px) {
+  .theme {
+    order: 0;
+    margin-left: auto;
+  }
+  .bar .toggle {
+    margin-left: 0;
+  }
+}
+@media (max-width: 650px) {
+  .tabs {
+    gap: 1px;
+    padding: 4px;
+  }
+  .tabs a {
+    padding: 8px 0;
+    gap: 4px;
+    flex-direction: column;
+    font-size: clamp(0.64rem, 2.85vw, 0.85rem);
+    min-width: 0;
+  }
+  .toolNav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .toolNav button {
+    padding: 10px 8px;
+    font-size: 0.82rem;
+    min-height: 46px;
+    justify-content: center;
+  }
+  .toolNav button:first-child {
+    grid-column: 1/-1;
+  }
+  .hub .sectionHead .primary {
+    font-size: 0.88rem;
+    padding: 10px 14px;
+  }
+}

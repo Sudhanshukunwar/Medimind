@@ -1,6 +1,7 @@
 **
 !package*.json
 !vite.config.js
+!ocr-assets.mjs
 !index.html
 !src/
 !src/**

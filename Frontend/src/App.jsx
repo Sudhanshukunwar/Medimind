@@ -7,6 +7,8 @@ import {
   useLocation,
 } from "react-router-dom";
 import React, { useContext } from "react";
+import Hub from "./pages/Hub";
+import { HealthProvider } from "./Health";
 import Navbar from "./components/Navbar";
 import PredictorsPage from "./pages/PredictorsPage";
 import AboutPage from "./pages/AboutPage";
@@ -46,35 +48,41 @@ const ProtectedRoute = () => {
 function App() {
   return (
     <UserContextProvider>
-      <Router>
-        <div className="App">
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+      <HealthProvider>
+        <Router>
+          <div className="App">
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
 
-            <Route element={<Layout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/predictors" element={<PredictorsPage />} />
-              <Route path="/about" element={<AboutPage />} />
+              <Route element={<Layout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/predictors" element={<PredictorsPage />} />
+                <Route path="/about" element={<AboutPage />} />
 
-              <Route element={<ProtectedRoute />}>
-                <Route path="/predictors/heart" element={<HeartPage />} />
-                <Route path="/predictors/lung" element={<LungPage />} />
-                <Route path="/predictors/breast" element={<BreastPage />} />
-                <Route path="/predictors/diabetes" element={<DiabetesPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/predictors/heart" element={<HeartPage />} />
+                  <Route path="/predictors/lung" element={<LungPage />} />
+                  <Route path="/predictors/breast" element={<BreastPage />} />
+                  <Route
+                    path="/predictors/diabetes"
+                    element={<DiabetesPage />}
+                  />
 
-                <Route path="/dashboard" element={<DashboardLayout />}>
-                  <Route index element={<AnalyticsOverview />} />
-                  <Route path="history" element={<HistoryTable />} />
-                  <Route path="chat" element={<MediBotChatPage />} />
-                  <Route path="profile" element={<UserProfile />} />
+                  <Route path="/dashboard" element={<DashboardLayout />}>
+                    <Route index element={<AnalyticsOverview />} />
+                    <Route path="health" element={<Hub />} />
+                    <Route path="history" element={<HistoryTable />} />
+                    <Route path="chat" element={<MediBotChatPage />} />
+                    <Route path="profile" element={<UserProfile />} />
+                  </Route>
                 </Route>
               </Route>
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </Router>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </Router>
+      </HealthProvider>
     </UserContextProvider>
   );
 }
