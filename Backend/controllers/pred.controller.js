@@ -1,3 +1,4 @@
+import { normalizePrediction } from "../utils/heartLabels.js";
 import { parseInputs } from "../utils/measurements.js";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
@@ -35,6 +36,7 @@ const saveToHistory = async (userId, testType, result) => {
     if (!userId) return;
     await History.create({
       owner: userId,
+      ...(testType === "Heart Disease" ? { heartLabelVersion: 2 } : {}),
       testType,
       result,
     });
@@ -65,8 +67,9 @@ function numericPredictor(type, title) {
         },
       );
       if (!response.ok) throw new Error();
-      const { prediction } = await response.json();
-      if (![0, 1, "0", "1"].includes(prediction)) throw new Error();
+      const prediction = normalizePrediction(
+        type, await response.json(), process.env.HEART_LABEL_ENCODING,
+      );
       const result =
         (Number(prediction) ? "Suffering from " : "Not suffering from ") +
         title;

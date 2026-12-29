@@ -2,7 +2,7 @@
 export const heart = [
   ["p1", "Age (years)", "Age", 1, null, true],
   ["p2", "Sex", "Sex", 0, 1, true, ["Female", "Male"]],
-  ["p3", "Chest pain type (code 0–4)", "Chest pain type", 0, 4, true],
+  ["p3", "Chest pain type", "Chest pain type", 0, 3, true, ["Asymptomatic", "Atypical angina", "Non-anginal pain", "Typical angina"]],
   ["p4", "Resting blood pressure (mmHg)", "Resting blood pressure", 1],
   ["p5", "Serum cholesterol (mg/dL)", "Serum cholesterol in mg/dl", 1],
   [
@@ -16,11 +16,12 @@ export const heart = [
   ],
   [
     "p7",
-    "Resting ECG (code 0–2)",
+    "Resting ECG",
     "Resting Electrocardiographic Results",
     0,
     2,
     true,
+    ["Left ventricular hypertrophy", "Normal", "ST-T abnormality"],
   ],
   ["p8", "Maximum heart rate (bpm)", "Maximum Heart Rate Achieved", 1],
   [
@@ -35,11 +36,12 @@ export const heart = [
   ["p10", "ST depression (old peak)", "Old peak", null],
   [
     "p11",
-    "ST slope (code 0–3)",
+    "ST slope",
     "Slope of the peak exercise ST Segment",
     0,
-    3,
+    2,
     true,
+    ["Downsloping", "Flat", "Upsloping"],
   ],
   [
     "p12",
@@ -51,11 +53,12 @@ export const heart = [
   ],
   [
     "p13",
-    "Thal stress test (code 0–7)",
+    "Thal stress test",
     "Thal (Thallium Stress Test Result)",
-    0,
-    7,
+    1,
+    3,
     true,
+    [null, "Fixed defect", "Normal", "Reversible defect"],
   ],
 ];
 export const diabetes = [
@@ -106,9 +109,9 @@ export function fromReport(fields, data) {
       let value = String(data[key] ?? "").trim();
       if (options) {
         const i = options.findIndex(
-          (o) => o.toLowerCase() === value.toLowerCase(),
+          (o) => o?.toLowerCase() === value.toLowerCase(),
         );
-        value = i >= 0 ? String(i) : ["0", "1"].includes(value) ? value : "";
+        value = i >= 0 ? String(i) : /^\d+$/.test(value) && options[Number(value)] ? String(Number(value)) : "";
       }
       return [id, value];
     }),

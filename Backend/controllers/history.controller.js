@@ -1,13 +1,14 @@
+import { readableHistory } from "../utils/heartLabels.js";
 import { History } from "../models/history.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
 // Get all history for the logged-in user
 const getUserHistory = asyncHandler(async (req, res) => {
-    const history = await History.find({ owner: req.user._id }).sort({ createdAt: -1 });
+    const history = await History.find({ owner: req.user._id }).sort({ createdAt: -1 }).lean();
 
     return res.status(200).json(
-        new ApiResponse(200, history, "History fetched successfully")
+        new ApiResponse(200, history.map(readableHistory), "History fetched successfully")
     );
 });
 

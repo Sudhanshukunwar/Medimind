@@ -15,6 +15,7 @@ const historySchema = new Schema({
         type: String,
         required: true
     },
+    heartLabelVersion: Number,
     timestamp: {
         type: Date,
         default: Date.now

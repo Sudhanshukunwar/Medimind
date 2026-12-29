@@ -16,6 +16,7 @@ services:
       REFRESH_TOKEN_EXPIRY: 10d
       CORS_ORIGIN: http://localhost:8080
       MONGODB_URI: mongodb://mongo:27017
+      HEART_LABEL_ENCODING: one-means-absent
       ML_API_URL: https://sudhanshu4-medimind-ai-engine.hf.space
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     depends_on:
