@@ -9,7 +9,7 @@ const diabetes = [
   "age",
 ];
 const heart = Array.from({ length: 13 }, (_, i) => "p" + (i + 1));
-const codes = { p2: 1, p3: 4, p6: 1, p7: 2, p9: 1, p11: 3, p12: 3, p13: 7 };
+const codes = { p2: 1, p3: 3, p6: 1, p7: 2, p9: 1, p11: 2, p12: 3, p13: 3 };
 const aliases = {
   p2: { male: 1, female: 0 },
   p6: { yes: 1, no: 0 },
@@ -45,6 +45,7 @@ export function parseInputs(type, body) {
       return null;
     if (Object.hasOwn(codes, key) && (!Number.isInteger(v) || v > codes[key]))
       return null;
+    if (key === "p13" && v === 0) return null;
     data.push(v);
   }
   return data;

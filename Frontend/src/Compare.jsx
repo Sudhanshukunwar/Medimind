@@ -113,7 +113,7 @@ export default function Compare({ type, fields, values, file, result, title }) {
                 }}
               >
                 <option value="">Choose</option>
-                {options.map((o, i) => (
+                {options.map((o, i) => o && (
                   <option key={o} value={i}>
                     {o}
                   </option>

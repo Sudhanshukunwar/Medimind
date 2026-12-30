@@ -106,6 +106,11 @@ export default function Prediction({ type }) {
   async function predict(e) {
     e.preventDefault();
     if (busy) return;
+    if (type === "heart" && imported && !e.currentTarget.elements.reviewCodes?.checked) {
+      warn("Confirm the imported heart categories before submitting.");
+      e.currentTarget.elements.reviewCodes?.focus();
+      return;
+    }
     const issues = validate(fields, values);
     if (image && !file) issues.file = "Choose an image to analyze.";
     flag(issues);
@@ -262,6 +267,13 @@ export default function Prediction({ type }) {
             {(file || imported) && (
               <p role="status">{file?.name || imported}</p>
             )}
+            {type === "heart" && imported && (
+              <label>
+                <input type="checkbox" name="reviewCodes" required />
+                I checked the chest pain, ECG, ST slope and thal selections.
+                Report codes can differ. If unsure, do not submit.
+              </label>
+            )}
             {errors.file && <small className="invalid">{errors.file}</small>}
             <details>
               <summary>Download sample {image ? "images" : "reports"}</summary>
@@ -270,10 +282,10 @@ export default function Prediction({ type }) {
                   <a
                     key={name}
                     href={"/ReportTemplate/" + category + "/" + name}
-                    download
+                    download={type === "heart" ? ["Heart-A.pdf", "Heart-B.pdf", "Heart-Blank.pdf"][i] : true}
                   >
                     {
-                      (image
+                      (type === "heart" ? ["Sample A", "Sample B", "Blank PDF"] : image
                         ? ["Cancerous ZIP", "Non-cancerous ZIP"]
                         : ["Positive PDF", "Negative PDF", "Blank PDF"])[i]
                     }
@@ -308,7 +320,7 @@ export default function Prediction({ type }) {
                     {choices ? (
                       <select {...props}>
                         <option value="">Select</option>
-                        {choices.map((c, i) => (
+                        {choices.map((c, i) => c && (
                           <option key={c} value={i}>
                             {c}
                           </option>
